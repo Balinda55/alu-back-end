@@ -1,32 +1,17 @@
 #!/usr/bin/python3
-""" Library to gather data from an API """
-
+"""Returns information about an employee's TODO list progress."""
 import requests
 import sys
 
-""" Script to return a given employee ID
-together with their TODO list progress
-"""
-
 if __name__ == "__main__":
+    url = "https://jsonplaceholder.typicode.com/"
     employee_id = sys.argv[1]
-    url = "https://jsonplaceholder.typicode.com/users/{}".format(employee_id)
-
-    todo = "https://jsonplaceholder.typicode.com/todos?userId={}"
-    todo = todo.format(employee_id)
-
-    user_info = requests.request("GET", url).json()
-    todo_info = requests.request("GET", todo).json()
-
-    employee_name = user_info.get("name")
-    total_tasks = list(filter(lambda x: (x["completed"] is True), todo_info))
-    task_com = len(total_tasks)
-    total_task_done = len(todo_info)
-
-    print(
-        "Employee {} is done with tasks({}/{}):".format(
-            employee_name, task_com, total_task_done
-        )
-    )
-    [print("\t {}".format(task.get("title"))) for task in total_tasks]
-    
+    user = requests.get(url + "users/{}".format(employee_id)).json()
+    todos = requests.get(url + "todos",
+                         params={"userId": employee_id}).json()
+    done = [task.get("title") for task in todos
+            if task.get("completed") is True]
+    print("Employee {} is done with tasks({}/{}):".format(
+        user.get("name"), len(done), len(todos)))
+    for title in done:
+        print("\t {}".format(title))
