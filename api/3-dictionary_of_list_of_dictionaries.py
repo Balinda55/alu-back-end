@@ -1,23 +1,21 @@
 #!/usr/bin/python3
-"""
-    python script that exports data in the JSON format
-"""
+"""Exports all employees' TODO lists to todo_all_employees.json."""
 import json
 import requests
 
 if __name__ == "__main__":
     url = "https://jsonplaceholder.typicode.com/"
     users = requests.get(url + "users").json()
-    """
-        export to JSON
-    """
 
-    with open("todo_all_employees.json", "w") as jsonfile:
-        json.dump({
-            u.get("id"): [{
-                "task": t.get("title"),
-                "completed": t.get("completed"),
-                "username": u.get("username")
-            } for t in requests.get(url + "todos",
-                                    params={"userId": u.get("id")}).json()]
-            for u in users}, jsonfile)
+    all_tasks = {}
+    for user in users:
+        user_id = user.get("id")
+        todos = requests.get(url + "todos",
+                             params={"userId": user_id}).json()
+        all_tasks[str(user_id)] = [{"username": user.get("username"),
+                                    "task": task.get("title"),
+                                    "completed": task.get("completed")}
+                                   for task in todos]
+
+    with open("todo_all_employees.json", "w") as json_file:
+        json.dump(all_tasks, json_file)
